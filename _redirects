@@ -1,0 +1,73 @@
+# The home page used to live at /pages/
+/pages/index.html  /  301!
+/pages/index  /  301!
+/pages  /  301!
+
+# Old draft of the Little Mermaid album
+/pages/works/page1.html  /pages/works/page1/little-mermaid.html  301!
+
+# Template demo pages and project files: hide from visitors and Google.
+# To bring one back, delete its lines here.
+/pages/2fa-security.html  /404.html  404!
+/pages/2fa-security  /404.html  404!
+/pages/about-us.html  /404.html  404!
+/pages/about-us  /404.html  404!
+/pages/automotive.html  /404.html  404!
+/pages/automotive  /404.html  404!
+/pages/career.html  /404.html  404!
+/pages/career  /404.html  404!
+/pages/case-study.html  /404.html  404!
+/pages/case-study  /404.html  404!
+/pages/coming-soon.html  /404.html  404!
+/pages/coming-soon  /404.html  404!
+/pages/company.html  /404.html  404!
+/pages/company  /404.html  404!
+/pages/contact-us-simple.html  /404.html  404!
+/pages/contact-us-simple  /404.html  404!
+/pages/contact-us.html  /404.html  404!
+/pages/contact-us  /404.html  404!
+/pages/coworking.html  /404.html  404!
+/pages/coworking  /404.html  404!
+/pages/desktop-app.html  /404.html  404!
+/pages/desktop-app  /404.html  404!
+/pages/digital-agency.html  /404.html  404!
+/pages/digital-agency  /404.html  404!
+/pages/error-404.html  /404.html  404!
+/pages/error-404  /404.html  404!
+/pages/error-500.html  /404.html  404!
+/pages/error-500  /404.html  404!
+/pages/error.html  /404.html  404!
+/pages/error  /404.html  404!
+/pages/faq.html  /404.html  404!
+/pages/faq  /404.html  404!
+/pages/help-center-basic.html  /404.html  404!
+/pages/help-center-basic  /404.html  404!
+/pages/help-center.html  /404.html  404!
+/pages/help-center  /404.html  404!
+/pages/mobile-app.html  /404.html  404!
+/pages/mobile-app  /404.html  404!
+/pages/podcast.html  /404.html  404!
+/pages/podcast  /404.html  404!
+/pages/pricing.html  /404.html  404!
+/pages/pricing  /404.html  404!
+/pages/privacy.html  /404.html  404!
+/pages/privacy  /404.html  404!
+/pages/terms.html  /404.html  404!
+/pages/terms  /404.html  404!
+/pages/work-with-us.html  /404.html  404!
+/pages/work-with-us  /404.html  404!
+/pages/blog/*  /404.html  404!
+/pages/reset/*  /404.html  404!
+/pages/sign-in/*  /404.html  404!
+/pages/sign-up/*  /404.html  404!
+/sections/*  /404.html  404!
+/docs/*  /404.html  404!
+/node_modules/*  /404.html  404!
+/presentation.html  /404.html  404!
+/presentation  /404.html  404!
+/README.md  /404.html  404!
+/CHANGELOG.md  /404.html  404!
+/package.json  /404.html  404!
+/package-lock.json  /404.html  404!
+/gulpfile.js  /404.html  404!
+/_backup/*  /404.html  404!
