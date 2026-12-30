@@ -6,6 +6,10 @@
     <meta name="p:domain_verify" content="1342440a07dbe7ded7fba93f6dc99629"/>
 
     <meta charset="utf-8" />
+    <script>
+      // Links in the admin's invite and password emails arrive here. Pass them on.
+      if (/^#(invite|recovery|confirmation)_token=/.test(location.hash)) location.replace("/admin/" + location.hash);
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no"

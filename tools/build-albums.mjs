@@ -2,8 +2,9 @@
 // from data/albums.json. It needs Node.js 18 or newer and nothing else.
 //   Run from the project folder:  node tools/build-albums.mjs
 //
-// To hide a photo, add its file name to that album's "hidden" list and run this again.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+// Netlify runs this on every deploy, with the albums published from /admin/.
+// Once something was published there, edit albums in /admin/, not in data/albums.json.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,12 +49,13 @@ albums.forEach((a, i) => {
   const photos = a.photos.filter((p) => !a.hidden.includes(p));
   const grid = photos
     .map((file, n) => {
-      const p = `${a.folder}/${file}`;
-      const alt = `${a.photoText}, photo ${n + 1} of ${photos.length}`;
+      // "photos/..." was uploaded from the admin page. Anything else is in the album's folder.
+      const p = file.startsWith("photos/") ? file : `${a.folder}/${file}`;
+      const alt = a.captions?.[file] || `${a.photoText}, photo ${n + 1} of ${photos.length}`;
       return `          <a class="photo" href="${up}${encPath(p)}" data-large="${resized(p, 1600)}">${image(p, { up, alt, widths: [320, 640], sizes: "(min-width: 992px) 25vw, (min-width: 576px) 33vw, 50vw", eager: n < 4 })}</a>`;
     })
     .join("\n");
-  const more = [1, 2, 3].map((k) => albums[(i + k) % albums.length]);
+  const more = [1, 2, 3].map((k) => albums[(i + k) % albums.length]).filter((m, k, list) => m !== a && list.indexOf(m) === k);
   const values = {
     UP: up,
     TITLE: esc(a.title),
@@ -72,6 +74,13 @@ albums.forEach((a, i) => {
     return values[k];
   }));
 });
+
+// Remove pages of albums that are hidden or deleted.
+const keep = new Set(albums.map((a) => a.page));
+for (const file of readdirSync(join(ROOT, "pages/works"), { recursive: true })) {
+  const page = `pages/works/${file.replaceAll("\\", "/")}`;
+  if (page.endsWith(".html") && !keep.has(page) && read(page).includes("Made by tools/build-albums.mjs")) unlinkSync(join(ROOT, page));
+}
 
 const START = "          <!-- ALBUMS START: made by tools/build-albums.mjs, edit data/albums.json instead -->\n";
 const END = "          <!-- ALBUMS END -->\n";

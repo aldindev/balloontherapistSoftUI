@@ -1,7 +1,16 @@
-# The site is plain HTML and the compiled CSS is already in the repo,
-# so Netlify only needs to publish the files. This replaces the old
-# "gulp compile-scss" build command set in the Netlify dashboard.
-# If you edit files in assets/scss, compile them on your PC and commit the CSS.
+# On every deploy:
+#   1. plugins/published-albums fetches the albums you published from /admin/
+#   2. the build command turns them into plain HTML pages
 [build]
-  command = "echo 'No build step needed'"
+  command = "node tools/build-albums.mjs"
   publish = "."
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[plugins]]
+  package = "/plugins/published-albums"

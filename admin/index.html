@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin | Balloon Therapist</title>
+    <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
+    <link rel="stylesheet" href="/admin/admin.css?v=1" />
+    <script type="module" src="/admin/admin.js?v=1"></script>
+  </head>
+  <body>
+    <noscript><p class="narrow">This page needs JavaScript.</p></noscript>
+    <p id="loading" class="narrow">Loading…</p>
+
+    <main id="sign-in" class="narrow" hidden>
+      <h1>Balloon Therapist admin</h1>
+      <form id="sign-in-form">
+        <label>Email <input name="email" type="email" autocomplete="username" required /></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="primary">Sign in</button>
+        <button type="button" class="link" id="forgot">Forgot password?</button>
+      </form>
+    </main>
+
+    <main id="set-password" class="narrow" hidden>
+      <h1>Choose your password</h1>
+      <form id="set-password-form">
+        <label>New password <input name="password" type="password" autocomplete="new-password" minlength="12" required aria-describedby="pw-help" /></label>
+        <p id="pw-help" class="help">At least 12 characters.</p>
+        <button class="primary">Save and sign in</button>
+      </form>
+    </main>
+
+    <div id="app" hidden>
+      <header class="bar">
+        <strong>Balloon Therapist</strong>
+        <span id="state" role="status"></span>
+        <span class="spacer"></span>
+        <button id="save">Save draft</button>
+        <button id="publish" class="primary">Publish</button>
+        <button id="sign-out" class="link">Sign out</button>
+      </header>
+      <main id="list-view" class="wide">
+        <div class="row"><h1>Albums</h1><span class="spacer"></span><button id="new-album">New album</button></div>
+        <p class="help">The order here is the order on the home page. Drag an album, or use the arrows. Visitors see changes only after you click Publish.</p>
+        <ol id="albums" class="albums"></ol>
+        <p><a href="/" target="_blank" rel="noopener">Open the website</a></p>
+      </main>
+      <main id="album-view" class="wide" hidden>
+        <p><button id="back" class="link">&larr; All albums</button></p>
+        <h1 id="album-heading" tabindex="-1"></h1>
+        <form id="album-form">
+          <label class="check"><input type="checkbox" name="published" /> Show this album on the website</label>
+          <label>Album name <input name="title" maxlength="80" required /></label>
+          <label>Short text on the home page <input name="summary" maxlength="250" /></label>
+          <label>Description on the album page and in Google <textarea name="intro" rows="3" maxlength="400"></textarea></label>
+          <label>Google title <input name="seoTitle" maxlength="70" /></label>
+          <label>What the photos show, for Google and blind visitors <input name="photoText" maxlength="120" placeholder="Teddy bear themed balloon decorations" /></label>
+        </form>
+        <h2>Photos</h2>
+        <label class="drop" id="drop">
+          <input type="file" id="files" accept="image/*" multiple />
+          <span><b>Choose photos</b> or drop them here</span>
+        </label>
+        <p id="upload-state" class="help" role="status"></p>
+        <p class="help">Drag a photo to move it. Click it to hide it, describe it or use it as the cover.</p>
+        <ol id="photos" class="photos"></ol>
+        <p><button id="delete-album" class="danger">Delete album</button></p>
+      </main>
+    </div>
+
+    <dialog id="photo-dialog" aria-labelledby="photo-title">
+      <h2 id="photo-title"></h2>
+      <img id="photo-large" alt="" />
+      <label>Description of this photo (optional) <input id="photo-caption" maxlength="200" /></label>
+      <div class="row wrap">
+        <button id="photo-cover">Use as cover</button>
+        <button id="photo-hide"></button>
+        <button id="photo-first">Move to start</button>
+        <button id="photo-left" aria-label="Move earlier">&larr;</button>
+        <button id="photo-right" aria-label="Move later">&rarr;</button>
+        <button id="photo-remove" class="danger">Remove</button>
+        <span class="spacer"></span>
+        <button id="photo-done" class="primary">Done</button>
+      </div>
+    </dialog>
+
+    <dialog id="ask" aria-labelledby="ask-text">
+      <p id="ask-text"></p>
+      <label id="ask-label" hidden>Album name <input id="ask-input" maxlength="80" /></label>
+      <div class="row"><span class="spacer"></span><button id="ask-no">Cancel</button><button id="ask-yes" class="primary"></button></div>
+    </dialog>
+    <div id="message" role="alert" hidden></div>
+  </body>
+</html>

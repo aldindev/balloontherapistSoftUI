@@ -72,3 +72,5 @@
 /gulpfile.js  /404.html  404!
 /_backup/*  /404.html  404!
 /tools/*  /404.html  404!
+/plugins/*  /404.html  404!
+/netlify/*  /404.html  404!
