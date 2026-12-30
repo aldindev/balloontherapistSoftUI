@@ -89,11 +89,16 @@ export function cleanAlbums(albums, previous = []) {
 }
 const pick = (old, like) => Object.fromEntries(Object.keys(like).map((k) => [k, old[k] ?? (k === "captions" ? {} : k === "hidden" ? [] : "")]));
 
+export const cleanSite = (site) => ({
+  title: text(site?.title, "Home page title", 70),
+  description: text(site?.description, "Home page description", 300),
+});
+
 // What the public site shows now, for the first visit before anything was saved here.
-export async function liveAlbums() {
+export async function liveData() {
   const res = await fetch(`${process.env.URL}/data/albums.json`);
   if (!res.ok) throw new Problem(502, "Could not read the current albums.");
-  return (await res.json()).albums;
+  return res.json();
 }
 
 const uploadsIn = (albums) => (albums ?? []).flatMap((a) => [...a.photos, a.cover]).filter((p) => UPLOAD.test(p));

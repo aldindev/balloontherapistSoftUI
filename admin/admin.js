@@ -1,10 +1,12 @@
 import * as auth from "./session.js";
+import { checkPages, DESCRIPTION, ENDING, showProblems, showSearch, showStats, TITLE } from "./reports.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const views = ["loading", "sign-in", "set-password", "app"];
 const show = (id) => views.forEach((v) => { $(v).hidden = v !== id; });
 
 let albums = [];
+let site = { title: "", description: "" };
 let version = null;
 let dirty = false;        // edits not saved yet
 let unpublished = false;  // saved edits not on the website yet
@@ -67,11 +69,11 @@ const changed = () => { dirty = true; status(); };
 
 async function save() {
   // Edits made while the save is running must stay marked as unsaved.
-  const sent = JSON.stringify(albums);
-  const result = await api("PUT", "albums", { albums, version });
+  const sent = JSON.stringify([albums, site]);
+  const result = await api("PUT", "albums", { albums, site, version });
   version = result.version;
   unpublished = true;
-  dirty = JSON.stringify(albums) !== sent;
+  dirty = JSON.stringify([albums, site]) !== sent;
 }
 async function run(work, done) {
   if (busy) return;
@@ -158,14 +160,51 @@ $("new-album").onclick = async () => {
   openAlbum(album);
 };
 
+// ---------- Tabs ----------
+const tabs = { albums: "list-view", stats: "stats-view", seo: "seo-view" };
+function openTab(name) {
+  current = null;
+  $("album-view").hidden = true;
+  for (const [t, view] of Object.entries(tabs)) {
+    $(view).hidden = t !== name;
+    const b = document.querySelector(`[data-tab="${t}"]`);
+    if (t === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  if (name === "albums") drawAlbums();
+  if (name === "stats") showStats({ api, albums });
+  if (name === "seo") { fillSite(); drawProblems(); showSearch({ api, albums }); }
+  scrollTo(0, 0);
+}
+document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
+$("stats-days").onchange = () => showStats({ api, albums });
+$("search-days").onchange = () => showSearch({ api, albums });
+$("run-check").onclick = () => checkPages(albums);
+
+function count(id, length, best) {
+  $(id).textContent = `${length} characters. ${length > best ? `Google may cut it off after about ${best}.` : `Good, up to about ${best}.`}`;
+}
+const siteForm = $("site-form");
+function countSite() { count("site-title-count", site.title.length, TITLE); count("site-description-count", site.description.length, DESCRIPTION); }
+function fillSite() { siteForm.elements.title.value = site.title; siteForm.elements.description.value = site.description; countSite(); }
+const drawProblems = () => showProblems({ albums, site }, (album) => {
+  if (album) { openTab("albums"); openAlbum(album); } else siteForm.elements.title.focus();
+});
+siteForm.onsubmit = (e) => e.preventDefault();
+siteForm.oninput = (e) => { site[e.target.name] = e.target.value; countSite(); drawProblems(); changed(); };
+
 // ---------- One album ----------
 const form = $("album-form");
 const fields = ["title", "summary", "intro", "seoTitle", "photoText"];
+function countAlbum() {
+  count("intro-count", current.intro.length, DESCRIPTION);
+  $("seoTitle-count").textContent = `"${ENDING.trim()}" is added at the end. ${current.seoTitle.length + ENDING.length} characters in total, best up to about ${TITLE}.`;
+}
 function openAlbum(a) {
   current = a;
   a.captions ??= {};
   for (const f of fields) form.elements[f].value = a[f];
   form.elements.published.checked = a.published;
+  countAlbum();
   $("album-heading").textContent = a.title;
   $("upload-state").textContent = "";
   $("list-view").hidden = true; $("album-view").hidden = false;
@@ -187,6 +226,7 @@ form.oninput = (e) => {
     current.published = checked;
   } else current[name] = value;
   if (name === "title") $("album-heading").textContent = value;
+  countAlbum();
   changed();
 };
 $("delete-album").onclick = async () => {
@@ -305,8 +345,8 @@ async function start() {
   show("loading");
   try {
     const data = await api("GET", "albums");
-    ({ albums, version, unpublished } = data);
-    dirty = false; status(); closeAlbum(); show("app");
+    ({ albums, site, version, unpublished } = data);
+    dirty = false; status(); closeAlbum(); openTab("albums"); show("app");
   } catch (e) {
     if (e.status === 401 || e.status === 403) await auth.signOut();
     show("sign-in"); say(e.message, true);

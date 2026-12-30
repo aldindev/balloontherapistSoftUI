@@ -26,7 +26,7 @@ const FALLBACK = `onerror="this.onerror=null;this.removeAttribute('srcset');this
 const image = (p, { up, alt, sizes, widths, cls = "", eager = false }) =>
   `<img src="${resized(p, widths[0])}" srcset="${widths.map((w) => `${resized(p, w)} ${w}w`).join(", ")}" sizes="${sizes}" data-original="${up}${encPath(p)}" alt="${esc(alt)}"${eager ? "" : ' loading="lazy"'} decoding="async"${cls ? ` class="${cls}"` : ""} ${FALLBACK} />`;
 
-const { albums: all } = JSON.parse(read("data/albums.json"));
+const { albums: all, site } = JSON.parse(read("data/albums.json"));
 const albums = all.filter((a) => a.published);
 
 const card = (a, up, heading) => `            <div class="col-lg-4 col-md-6">
@@ -87,7 +87,17 @@ const END = "          <!-- ALBUMS END -->\n";
 const home = read("index.html");
 const from = home.indexOf(START), to = home.indexOf(END);
 if (from < 0 || to < 0) throw new Error("Album markers are missing from index.html");
-write("index.html", home.slice(0, from) + START + albums.map((a) => card(a, "", "h3")).join("\n") + "\n" + home.slice(to));
+let page = home.slice(0, from) + START + albums.map((a) => card(a, "", "h3")).join("\n") + "\n" + home.slice(to);
+// Title and description of the home page, for Google and for sharing.
+const setHead = (pattern, text) => {
+  if (!pattern.test(page)) throw new Error(`index.html has no match for ${pattern}`);
+  page = page.replace(pattern, (_, before, after) => before + esc(text) + after);
+};
+setHead(/(<title>)[^<]*(<\/title>)/, site.title);
+setHead(/(<meta property="og:title" content=")[^"]*(")/, site.title);
+setHead(/(<meta name="description" content=")[^"]*(")/, site.description);
+setHead(/(<meta property="og:description" content=")[^"]*(")/, site.description);
+write("index.html", page);
 
 const newest = albums.map((a) => a.updated).sort().at(-1);
 const url = (loc, date) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${date}</lastmod>\n  </url>\n`;

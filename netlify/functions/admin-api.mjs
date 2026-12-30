@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { cleanAlbums, gallery, json, liveAlbums, photoStore, Problem, removeUnused, requireAdmin } from "../lib.mjs";
+import { cleanAlbums, cleanSite, gallery, json, liveData, photoStore, Problem, removeUnused, requireAdmin } from "../lib.mjs";
 
 const DRAFT = "draft.json";
 const PUBLISHED = "published.json";
@@ -7,16 +7,20 @@ const MAX_PHOTO = 5 * 1024 * 1024;
 
 async function readDraft() {
   const entry = await gallery().getWithMetadata(DRAFT, { type: "json" });
-  return entry ? { albums: entry.data.albums, version: entry.etag } : { albums: await liveAlbums(), version: null };
+  if (entry?.data.site) return { ...entry.data, version: entry.etag };
+  const live = await liveData();
+  return { albums: entry?.data.albums ?? live.albums, site: live.site, version: entry?.etag ?? null };
 }
 
 async function getAlbums() {
   const [draft, published] = await Promise.all([readDraft(), gallery().get(PUBLISHED, { type: "json" })]);
-  const live = published?.albums ?? (draft.version ? await liveAlbums() : draft.albums);
+  const live = published?.site ? published : await liveData();
+  const same = (key) => JSON.stringify(draft[key]) === JSON.stringify((key === "albums" && published?.albums) || live[key]);
   return json({
     albums: draft.albums,
+    site: draft.site,
     version: draft.version,
-    unpublished: JSON.stringify(draft.albums) !== JSON.stringify(live),
+    unpublished: !same("albums") || !same("site"),
     publishedAt: published?.publishedAt ?? null,
   });
 }
@@ -27,9 +31,10 @@ async function saveAlbums(req) {
   // Two tabs or two people: never overwrite a newer save without saying so.
   if ((body?.version ?? null) !== current.version) throw new Problem(409, "These albums were changed somewhere else. Reload the page to get the latest version.");
   const albums = cleanAlbums(body?.albums, current.albums);
-  const result = await gallery().setJSON(DRAFT, { albums }, current.version ? { onlyIfMatch: current.version } : { onlyIfNew: true });
+  const site = body?.site ? cleanSite(body.site) : current.site;
+  const result = await gallery().setJSON(DRAFT, { albums, site }, current.version ? { onlyIfMatch: current.version } : { onlyIfNew: true });
   if (!result.modified) throw new Problem(409, "These albums were changed somewhere else. Reload the page to get the latest version.");
-  return json({ albums, version: result.etag ?? (await readDraft()).version });
+  return json({ albums, site, version: result.etag ?? (await readDraft()).version });
 }
 
 async function addPhoto(req) {
@@ -54,7 +59,7 @@ async function publish() {
     const { blobs } = await store.list({ prefix: "history/" });
     for (const { key } of blobs.sort((a, b) => a.key.localeCompare(b.key)).slice(0, -10)) await store.delete(key);
   }
-  await store.setJSON(PUBLISHED, { albums: draft.albums, publishedAt });
+  await store.setJSON(PUBLISHED, { albums: draft.albums, site: draft.site, publishedAt });
   const res = await fetch(`${hook}?trigger_title=${encodeURIComponent("Published from admin")}`, { method: "POST" });
   if (!res.ok) throw new Problem(502, "Netlify did not start the update. Try Publish again.");
   await removeUnused(draft.albums, previous?.albums).catch((e) => console.error("Cleanup failed", e));

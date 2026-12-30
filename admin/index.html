@@ -6,8 +6,8 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>Admin | Balloon Therapist</title>
     <link rel="icon" type="image/png" href="/assets/img/favicon.png" />
-    <link rel="stylesheet" href="/admin/admin.css?v=1" />
-    <script type="module" src="/admin/admin.js?v=1"></script>
+    <link rel="stylesheet" href="/admin/admin.css?v=2" />
+    <script type="module" src="/admin/admin.js?v=2"></script>
   </head>
   <body>
     <noscript><p class="narrow">This page needs JavaScript.</p></noscript>
@@ -41,11 +41,44 @@
         <button id="publish" class="primary">Publish</button>
         <button id="sign-out" class="link">Sign out</button>
       </header>
+      <nav class="tabs" aria-label="Admin">
+        <button data-tab="albums" aria-current="page">Albums</button>
+        <button data-tab="stats">Statistics</button>
+        <button data-tab="seo">SEO</button>
+      </nav>
       <main id="list-view" class="wide">
         <div class="row"><h1>Albums</h1><span class="spacer"></span><button id="new-album">New album</button></div>
         <p class="help">The order here is the order on the home page. Drag an album, or use the arrows. Visitors see changes only after you click Publish.</p>
         <ol id="albums" class="albums"></ol>
         <p><a href="/" target="_blank" rel="noopener">Open the website</a></p>
+      </main>
+      <main id="stats-view" class="wide" hidden>
+        <div class="row wrap"><h1>Statistics</h1><span class="spacer"></span><label class="inline">Period <select id="stats-days"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="90">Last 90 days</option></select></label></div>
+        <div id="stats" aria-live="polite"></div>
+      </main>
+      <main id="seo-view" class="wide" hidden>
+        <h1>SEO</h1>
+        <section class="card">
+          <h2>Titles and descriptions to improve</h2>
+          <div id="seo-problems"></div>
+        </section>
+        <section class="card">
+          <h2>Home page in Google</h2>
+          <form id="site-form">
+            <label>Title <input name="title" maxlength="70" required /></label>
+            <p class="help" id="site-title-count"></p>
+            <label>Description <textarea name="description" rows="3" maxlength="300" required></textarea></label>
+            <p class="help" id="site-description-count"></p>
+          </form>
+        </section>
+        <section class="card">
+          <h2>Check the public pages</h2>
+          <p class="help">Opens every page on the website as visitors see it now, and looks for errors.</p>
+          <button id="run-check">Check all pages</button>
+          <div id="live-check" aria-live="polite"></div>
+        </section>
+        <div class="row wrap"><h2>Google searches</h2><span class="spacer"></span><label class="inline">Period <select id="search-days"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="90">Last 90 days</option></select></label></div>
+        <div id="search" aria-live="polite"></div>
       </main>
       <main id="album-view" class="wide" hidden>
         <p><button id="back" class="link">&larr; All albums</button></p>
@@ -55,7 +88,9 @@
           <label>Album name <input name="title" maxlength="80" required /></label>
           <label>Short text on the home page <input name="summary" maxlength="250" /></label>
           <label>Description on the album page and in Google <textarea name="intro" rows="3" maxlength="400"></textarea></label>
+          <p class="help" id="intro-count"></p>
           <label>Google title <input name="seoTitle" maxlength="70" /></label>
+          <p class="help" id="seoTitle-count"></p>
           <label>What the photos show, for Google and blind visitors <input name="photoText" maxlength="120" placeholder="Teddy bear themed balloon decorations" /></label>
         </form>
         <h2>Photos</h2>
