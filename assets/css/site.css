@@ -33,3 +33,8 @@
 .viewer .prev { left: 0.5rem; top: calc(50% - 1.5rem); }
 .viewer .next { right: 0.5rem; top: calc(50% - 1.5rem); }
 .viewer p { position: absolute; bottom: 1rem; left: 0; right: 0; margin: 0; text-align: center; color: #fff; font-size: 0.875rem; }
+
+/* Home page header photo, darkened so that white text stays readable */
+.home-hero { background: #1c2136 center 50% / cover no-repeat; background-image: linear-gradient(rgba(18, 21, 38, 0.62), rgba(18, 21, 38, 0.62)), url("../img/home-hero.webp"); }
+.home-hero h1, .home-hero p { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); }
+@media (max-width: 767px) { .home-hero { background-image: linear-gradient(rgba(18, 21, 38, 0.62), rgba(18, 21, 38, 0.62)), url("../img/home-hero-phone.webp"); } }
