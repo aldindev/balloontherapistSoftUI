@@ -1,0 +1,7 @@
+# The site is plain HTML and the compiled CSS is already in the repo,
+# so Netlify only needs to publish the files. This replaces the old
+# "gulp compile-scss" build command set in the Netlify dashboard.
+# If you edit files in assets/scss, compile them on your PC and commit the CSS.
+[build]
+  command = "echo 'No build step needed'"
+  publish = "."
