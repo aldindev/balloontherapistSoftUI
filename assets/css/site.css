@@ -1,0 +1,35 @@
+/* Balloon Therapist's own styles. Loaded after soft-design-system-pro.css. */
+
+/* Same shape for every album cover */
+.album-cover { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+
+/* Album page header */
+.album-header {
+  position: relative;
+  padding-bottom: 4rem;
+  background: #344767 center / cover;
+}
+.album-header::before { content: ""; position: absolute; inset: 0; background: rgba(20, 23, 39, 0.72); }
+.album-header > * { position: relative; }
+.album-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; padding-bottom: 1rem; }
+.album-brand, .album-brand:hover { color: #fff; font-weight: 600; }
+.album-heading { padding-top: 3rem; }
+.album-heading .lead { max-width: 44rem; margin-left: auto; margin-right: auto; }
+
+/* Photos */
+.photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+@media (min-width: 576px) { .photo-grid { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; } }
+@media (min-width: 992px) { .photo-grid { grid-template-columns: repeat(4, 1fr); } }
+.photo { display: block; aspect-ratio: 1; border-radius: 0.75rem; overflow: hidden; background: #e9ecef; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo:focus-visible { outline: 3px solid #344767; outline-offset: 3px; }
+
+/* Full-size viewer */
+.viewer { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(10, 10, 15, 0.95); }
+.viewer img { position: absolute; inset: 3.5rem 0.5rem; width: calc(100% - 1rem); height: calc(100% - 7rem); object-fit: contain; }
+.viewer button { position: absolute; z-index: 1; width: 3rem; height: 3rem; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 1.5rem; line-height: 1; }
+.viewer button:focus-visible { outline: 3px solid #fff; }
+.viewer .close { top: 0.5rem; right: 0.5rem; }
+.viewer .prev { left: 0.5rem; top: calc(50% - 1.5rem); }
+.viewer .next { right: 0.5rem; top: calc(50% - 1.5rem); }
+.viewer p { position: absolute; bottom: 1rem; left: 0; right: 0; margin: 0; text-align: center; color: #fff; font-size: 0.875rem; }
