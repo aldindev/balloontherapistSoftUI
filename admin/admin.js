@@ -1,5 +1,5 @@
 import * as auth from "./session.js";
-import { checkPages, DESCRIPTION, ENDING, showProblems, showSearch, showStats, TITLE } from "./reports.js?v=2";
+import { checkPages, DESCRIPTION, ENDING, showProblems, showSearch, showStats, TITLE } from "./reports.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const views = ["loading", "sign-in", "set-password", "app"];
@@ -56,7 +56,7 @@ async function api(method, path, body, type = "application/json") {
     });
   } catch { throw new Error("No connection. Check your internet and try again."); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || "Something went wrong. Please try again."), { status: res.status });
+  if (!res.ok) throw Object.assign(new Error(data.error || "Something went wrong. Please try again."), { status: res.status, code: data.code });
   return data;
 }
 
@@ -160,6 +160,29 @@ $("new-album").onclick = async () => {
   openAlbum(album);
 };
 
+// ---------- Google connection ----------
+const answers = {
+  connected: "Google is connected.",
+  cancelled: "Google was not connected, because it was cancelled.",
+  permissions: "Google was not connected. Tick both boxes on Google's page: Analytics and Search Console.",
+  expired: "That took too long, so Google was not connected. Please try again.",
+  secret: "Google did not accept GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET. Check both in Netlify.",
+  failed: "Google could not be connected. Please try again.",
+};
+async function connectGoogle(e) {
+  if (dirty || uploading) return say("Save your draft first. Connecting opens Google's page here.", true);
+  const b = e.currentTarget;
+  b.disabled = true;
+  try { location.assign((await api("POST", "google")).url); } catch (err) { b.disabled = false; say(err.message, true); }
+}
+async function disconnectGoogle() {
+  if (!(await ask("Disconnect Google? The statistics and Google searches stop showing here.", "Disconnect"))) return;
+  run(async () => {
+    await api("DELETE", "google");
+    openTab(document.querySelector("[data-tab][aria-current]").dataset.tab);
+  }, "Google is disconnected.");
+}
+
 // ---------- Tabs ----------
 const tabs = { albums: "list-view", stats: "stats-view", seo: "seo-view" };
 function openTab(name) {
@@ -171,13 +194,13 @@ function openTab(name) {
     if (t === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   }
   if (name === "albums") drawAlbums();
-  if (name === "stats") showStats({ api, albums });
-  if (name === "seo") { fillSite(); drawProblems(); showSearch({ api, albums }); }
+  if (name === "stats") showStats({ api, albums, connectGoogle, disconnectGoogle });
+  if (name === "seo") { fillSite(); drawProblems(); showSearch({ api, albums, connectGoogle, disconnectGoogle }); }
   scrollTo(0, 0);
 }
 document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => openTab(b.dataset.tab); });
-$("stats-days").onchange = () => showStats({ api, albums });
-$("search-days").onchange = () => showSearch({ api, albums });
+$("stats-days").onchange = () => showStats({ api, albums, connectGoogle, disconnectGoogle });
+$("search-days").onchange = () => showSearch({ api, albums, connectGoogle, disconnectGoogle });
 $("run-check").onclick = () => checkPages(albums);
 
 function count(id, length, best) {
@@ -346,7 +369,9 @@ async function start() {
   try {
     const data = await api("GET", "albums");
     ({ albums, site, version, unpublished } = data);
-    dirty = false; status(); closeAlbum(); openTab("albums"); show("app");
+    dirty = false; status(); closeAlbum(); openTab(answer ? "stats" : "albums"); show("app");
+    if (answer) say(answers[answer] ?? answers.failed, answer !== "connected");
+    answer = null;
   } catch (e) {
     if (e.status === 401 || e.status === 403) await auth.signOut();
     show("sign-in"); say(e.message, true);
@@ -362,7 +387,8 @@ const submit = (id, work) => {
 };
 submit("sign-in-form", (f) => auth.signIn(f.email.value.trim(), f.password.value));
 const [, kind, token] = /^#(invite|recovery|confirmation)_token=([\w-]+)/.exec(location.hash) ?? [];
-if (kind) history.replaceState(null, "", location.pathname);
+let answer = /^#google=(\w+)$/.exec(location.hash)?.[1] ?? null;
+if (kind || answer) history.replaceState(null, "", location.pathname);
 let verified = false;
 submit("set-password-form", async (f) => {
   if (kind === "invite") return auth.acceptInvite(token, f.password.value);

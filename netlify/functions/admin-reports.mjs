@@ -26,7 +26,7 @@ async function stats(days) {
         top("sessionSource", "sessions", 10),
       ],
     },
-    "Google Analytics doesn't let the admin read this property. Check GA_PROPERTY_ID, and add this address as a Viewer:",
+    "The connected Google account can't open this website in Google Analytics. Connect the account that can.",
   );
   const [totals, daily, pages, countries, sources] = reports;
   const pairs = (r) => (r.rows ?? []).map((x) => [x.dimensionValues[0].value, Number(x.metricValues[0].value)]);
@@ -51,7 +51,7 @@ async function search(days) {
     google(
       `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SEARCH_SITE)}/searchAnalytics/query`,
       { startDate: addDays(endDate, -days - 2), endDate, dimensions, rowLimit },
-      "Search Console doesn't let the admin read this site. Add this address as a user there:",
+      "The connected Google account can't open this website in Search Console. Connect the account that can.",
     );
   const [total, queries, pages] = await Promise.all([ask([], 1), ask(["query"], 25), ask(["page"], 25)]);
   const row = (r) => ({ name: r.keys?.[0] ?? "", clicks: r.clicks, shown: r.impressions, position: Math.round(r.position * 10) / 10 });
@@ -66,7 +66,7 @@ export default async (req) => {
     if (![7, 28, 90].includes(days)) throw new Problem(400, "That period is not available.");
     return json(await (url.pathname.includes("/stats") ? stats(days) : search(days)));
   } catch (error) {
-    if (error instanceof Problem) return json({ error: error.message }, error.status);
+    if (error instanceof Problem) return json({ error: error.message, code: error.code }, error.status);
     console.error(error);
     return json({ error: "Something went wrong. Please try again." }, 500);
   }

@@ -64,20 +64,21 @@ function tile(label, now, before) {
 }
 
 // Loads a report and shows the server's own message when Google isn't connected yet.
-async function load(box, api, path, draw) {
+async function load(box, api, path, draw, { connectGoogle, disconnectGoogle }) {
   const mine = (box.request = Symbol());
   box.replaceChildren(el("p", { className: "help", textContent: "Loading…" }));
   try {
     const data = await api("GET", path);
-    if (box.request === mine) box.replaceChildren(...draw(data));
+    if (box.request === mine) box.replaceChildren(...draw(data), el("p", { className: "help" }, "Connected to Google. ", el("button", { type: "button", className: "link", textContent: "Disconnect", onclick: disconnectGoogle })));
   } catch (e) {
     if (box.request !== mine) return;
-    const again = el("button", { type: "button", textContent: "Try again", onclick: () => load(box, api, path, draw) });
-    box.replaceChildren(el("div", { className: "card" }, el("p", { textContent: e.message }), again));
+    const again = el("button", { type: "button", textContent: "Try again", onclick: () => load(box, api, path, draw, { connectGoogle, disconnectGoogle }) });
+    const connect = el("button", { type: "button", className: "primary", textContent: "Connect Google", onclick: connectGoogle });
+    box.replaceChildren(el("div", { className: "card" }, el("p", { textContent: e.message }), e.code === "connect" ? connect : again));
   }
 }
 
-export function showStats({ api, albums }) {
+export function showStats({ api, albums, ...google }) {
   const name = pageNames(albums);
   load($("stats"), api, `stats?days=${$("stats-days").value}`, (d) => {
     const views = new Map();
@@ -93,10 +94,10 @@ export function showStats({ api, albums }) {
         card("Countries", table(["Country", "Visitors"], rows(d.countries), "Nothing yet."))),
       el("p", { className: "help", textContent: "From Google Analytics, up to yesterday. Some browsers block it, so the real numbers are a little higher. Album pages are counted since December 30, 2026." }),
     ];
-  });
+  }, google);
 }
 
-export function showSearch({ api, albums }) {
+export function showSearch({ api, albums, ...google }) {
   const name = pageNames(albums);
   load($("search"), api, `search?days=${$("search-days").value}`, (d) => {
     const rows = (list, label) => list.map((r) => [label(r.name), number.format(r.clicks), number.format(r.shown), r.position]);
@@ -108,7 +109,7 @@ export function showSearch({ api, albums }) {
       card("Pages found in Google", table(["Page", "Clicks", "Shown", "Position"], rows(d.pages, name), "Nothing yet.")),
       el("p", { className: "help", textContent: "From Google Search Console, usually two or three days behind. Position 1 is the top result." }),
     ];
-  });
+  }, google);
 }
 
 // ---------- Checks on titles and descriptions ----------
